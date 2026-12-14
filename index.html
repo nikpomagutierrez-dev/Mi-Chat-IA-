@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#101817">
+<title>Mi Chat IA</title>
+<style>
+:root{--bg:#101817;--panel:#1b2925;--panel2:#22332d;--green:#315b4b;--green2:#78a88d;--mint:#c1d2c8;--text:#f1f5f2;--muted:#9eaea5;--line:#34483f}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{padding-bottom:88px}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5}
+.topbar{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#101817ee;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}.brand{font-weight:800;font-size:20px}.brand span{color:var(--green2)}.top-action{border:1px solid var(--line);background:var(--panel);color:var(--mint);padding:9px 12px;border-radius:12px}
+.screen{display:none;padding:20px 16px 28px;max-width:900px;margin:auto}.screen.active{display:block}h1{font-size:27px;margin:6px 0 5px}h2{font-size:20px;margin:22px 0 12px}.sub{color:var(--muted);margin:0 0 18px}.toolbar{display:flex;gap:10px;margin:18px 0}.search{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;color:var(--text);outline:none}
+.pills{display:flex;gap:8px;overflow:auto;padding:2px 0 12px;scrollbar-width:none}.pill{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 14px;border-radius:30px}.pill.active{background:var(--green);border-color:var(--green2);color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;overflow:hidden;min-width:0}.card-main{width:100%;padding:0;text-align:left;color:inherit;background:none;border:0}.avatar-cover{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:linear-gradient(135deg,#315b4b,#1b2925)}.avatar-placeholder{width:100%;aspect-ratio:1;display:grid;place-items:center;background:linear-gradient(135deg,#315b4b,#1b2925);font-size:45px;color:var(--mint)}.card-info{padding:11px 12px 13px}.card-title{font-weight:750;font-size:16px;overflow-wrap:anywhere}.card-desc{font-size:13px;color:var(--muted);margin-top:5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:48px}.card-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.tag{font-size:11px;color:var(--mint);background:#315b4b80;border:1px solid #456b59;padding:4px 8px;border-radius:20px}.small-btn{border:1px solid var(--line);background:var(--panel2);color:var(--mint);border-radius:10px;padding:7px 9px}.empty{padding:32px 18px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px;grid-column:1/-1}
+.primary{border:0;background:var(--green);color:white;padding:12px 16px;border-radius:13px;font-weight:700}.secondary{border:1px solid var(--line);background:var(--panel);color:var(--mint);padding:11px 14px;border-radius:13px}.form-card,.profile-box{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:18px;margin-top:16px}.field{display:block;margin:13px 0}.field label{display:block;color:var(--mint);font-size:14px;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#111c18;color:var(--text);outline:none}.field textarea{min-height:90px;resize:vertical}.photo-row{display:flex;align-items:center;gap:14px}.photo-preview{width:76px;height:76px;border-radius:18px;object-fit:cover;background:var(--panel2);border:1px solid var(--line)}.photo-preview.empty-photo{display:grid;place-items:center;color:var(--green2);font-size:28px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#101817f5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--muted);font-size:11px;padding:4px}.nav-btn .ico{font-size:22px;line-height:24px}.nav-btn.active{color:var(--green2)}.nav-create{font-size:28px!important;width:46px;height:46px;border-radius:50%;background:var(--green);color:white!important;display:grid;place-items:center;margin-top:-18px;border:3px solid var(--bg)}
+.list{display:flex;flex-direction:column;gap:9px}.chat-row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:15px;text-align:left;color:inherit;width:100%}.chat-row img,.chat-row .mini-placeholder{width:54px;height:54px;border-radius:13px;object-fit:cover;background:var(--green);flex:none}.mini-placeholder{display:grid;place-items:center;color:var(--mint);font-size:22px}.chat-row-info{min-width:0;flex:1}.chat-row-name{font-weight:700}.chat-row-last{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.chat-row-time{font-size:11px;color:var(--muted)}
+.chat-screen{padding:0;max-width:900px;height:calc(100dvh - 150px);min-height:430px;display:none;flex-direction:column}.chat-screen.active{display:flex}.chat-head{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--line);background:var(--panel)}.back{background:none;border:0;color:var(--mint);font-size:24px;padding:4px 8px}.chat-head img,.chat-head .mini-placeholder{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--green)}.chat-head-name{font-weight:750}.chat-head-sub{font-size:12px;color:var(--muted)}.messages{flex:1;overflow:auto;padding:18px 14px;display:flex;flex-direction:column;gap:12px}.message{max-width:85%;padding:12px 14px;border-radius:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.message.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}.message.user{align-self:flex-end;background:var(--green);color:white;border-bottom-right-radius:5px}.typing{color:var(--muted);font-size:13px;padding:4px 14px}.chat-tools{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--panel)}.chat-input{flex:1;min-width:0;max-height:100px;resize:none;background:#111c18;color:var(--text);border:1px solid var(--line);border-radius:22px;padding:12px 14px;outline:none}.send-btn,.continue-btn{width:44px;height:44px;flex:none;border:0;border-radius:50%;font-size:20px}.send-btn{background:var(--green);color:white}.continue-btn{background:var(--mint);color:#14221b;font-size:22px}.chat-notice{font-size:11px;color:var(--muted);text-align:center;padding:0 12px 7px;background:var(--panel)}
+.profile-avatar{width:82px;height:82px;border-radius:50%;background:var(--green);display:grid;place-items:center;font-size:34px;margin-bottom:10px}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.setting-row:last-child{border-bottom:0}.danger{background:#3a2020;color:#ffcaca;border:1px solid #744444}.hidden{display:none!important}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.screen{padding-left:24px;padding-right:24px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand">MI CHAT <span>IA</span></div><button class="top-action" onclick="showScreen('settings')">⚙</button></header>
+<main>
+<section id="explore" class="screen active">
+<h1>Explorar personajes</h1><p class="sub">Descubre tus personajes y empieza una conversación.</p>
+<div class="toolbar"><input id="search" class="search" placeholder="⌕ Buscar personajes..." oninput="renderCharacters()"></div>
+<div id="categories" class="pills">
+<button class="pill active" onclick="setCategory('Todos',this)">Todos</button><button class="pill" onclick="setCategory('OC',this)">OC</button><button class="pill" onclick="setCategory('Anime',this)">Anime</button><button class="pill" onclick="setCategory('Películas y TV',this)">Películas y TV</button><button class="pill" onclick="setCategory('Otros',this)">Otros</button>
+</div><div id="character-grid" class="grid"></div>
+</section>
+<section id="chats" class="screen"><h1>Tus conversaciones</h1><p class="sub">Aquí aparecen los personajes con los que ya hablaste.</p><div id="chat-list" class="list"></div></section>
+<section id="create" class="screen"><h1>Crear personaje</h1><p class="sub">Diseña una personalidad única para conversar.</p>
+<form id="create-form" class="form-card">
+<div class="field"><label>Foto de perfil</label><div class="photo-row"><div id="photo-preview-wrap" class="photo-preview empty-photo">✦</div><div><input id="character-photo" type="file" accept="image/*"><small style="color:var(--muted)">Elige una imagen de tu dispositivo.</small></div></div></div>
+<div class="field"><label for="character-name">Nombre *</label><input id="character-name" required maxlength="50" placeholder="Nombre del personaje"></div>
+<div class="field"><label for="character-category">Categoría</label><select id="character-category"><option>OC</option><option>Anime</option><option>Películas y TV</option><option>Otros</option></select></div>
+<div class="field"><label for="character-description">Descripción breve</label><textarea id="character-description" maxlength="400" placeholder="¿Quién es este personaje?"></textarea></div>
+<div class="field"><label for="character-personality">Personalidad e instrucciones *</label><textarea id="character-personality" required maxlength="3000" placeholder="Describe su forma de hablar, personalidad y contexto..."></textarea></div>
+<div class="field"><label for="character-greeting">Primer saludo</label><textarea id="character-greeting" maxlength="1000" placeholder="Escribe cómo te recibirá..."></textarea></div>
+<button class="primary" type="submit" style="width:100%">Guardar personaje</button>
+</form></section>
+<section id="profile" class="screen"><h1>Mi perfil</h1><p class="sub">Tu espacio en Mi Chat IA.</p><div class="profile-box"><div class="profile-avatar">✦</div><h2 style="margin:0">Mi espacio</h2><p class="sub" style="margin-top:6px">Tus personajes se guardan en este dispositivo.</p><div class="setting-row"><span>Personajes creados</span><strong id="profile-count">0</strong></div><div class="setting-row"><span>Conversaciones</span><strong id="profile-chats">0</strong></div><button class="secondary" style="width:100%;margin-top:14px" onclick="showScreen('settings')">Abrir configuración</button></div></section>
+<section id="settings" class="screen"><h1>Configuración</h1><p class="sub">Personaliza tu experiencia.</p>
+<div class="form-card"><h2 style="margin-top:0">Conexión con Gemini</h2><p class="sub">Introduce tu clave API para activar las respuestas de IA.</p><div class="field"><label for="api-key">Clave API de Gemini</label><input id="api-key" type="password" placeholder="Pega tu API key"></div><button class="primary" onclick="saveApiKey()">Guardar configuración</button><p class="sub" style="font-size:12px;margin:12px 0 0">Esta versión guarda la clave en el almacenamiento local del navegador. No publiques el archivo con tu clave incluida ni la compartas.</p></div>
+<div class="form-card"><h2 style="margin-top:0">Datos de la aplicación</h2><div class="setting-row"><span>Personajes</span><strong id="settings-count">0</strong></div><div class="setting-row"><span>Conversaciones</span><strong id="settings-chat-count">0</strong></div><button class="secondary" style="width:100%;margin-top:12px" onclick="exportData()">Exportar mis datos</button><button class="secondary danger" style="width:100%;margin-top:10px" onclick="clearAllData()">Borrar todos los datos</button></div>
+</section>
+<section id="chat" class="chat-screen"><div class="chat-head"><button class="back" onclick="closeChat()">‹</button><div id="chat-avatar"></div><div style="min-width:0"><div id="chat-name" class="chat-head-name">Personaje</div><div class="chat-head-sub">Tu conversación</div></div><button class="top-action" style="margin-left:auto" onclick="showChatOptions()">⋮</button></div><div id="messages" class="messages"></div><div id="typing" class="typing hidden">El personaje está escribiendo...</div><div class="chat-tools"><textarea id="message-input" class="chat-input" rows="1" placeholder="Escribe un mensaje..." onkeydown="handleInputKey(event)"></textarea><button id="send-btn" class="send-btn" onclick="sendMessage()" aria-label="Enviar">➤</button><button id="continue-btn" class="continue-btn" onclick="continueConversation()" title="Continuar conversación" aria-label="Continuar conversación">↻</button></div><div class="chat-notice">↻ permite que el personaje continúe por iniciativa propia.</div></section>
+</main>
+<nav id="bottom-nav" class="bottom-nav">
+<button class="nav-btn active" data-screen="explore" onclick="showScreen('explore')"><span class="ico">⌂</span>Explorar</button>
+<button class="nav-btn" data-screen="chats" onclick="showScreen('chats')"><span class="ico">▤</span>Chats</button>
+<button class="nav-btn" data-screen="create" onclick="showScreen('create')"><span class="ico nav-create">＋</span>Crear</button>
+<button class="nav-btn" data-screen="profile" onclick="showScreen('profile')"><span class="ico">◎</span>Perfil</button>
+<button class="nav-btn" data-screen="settings" onclick="showScreen('settings')"><span class="ico">⚙</span>Ajustes</button>
+</nav>
+<script>
+"use strict";
+const STORAGE_CHARACTERS="mi_chat_ia_characters_v1",STORAGE_CHATS="mi_chat_ia_chats_v1",STORAGE_KEY="mi_chat_ia_gemini_key_v1";
+let characters=loadJSON(STORAGE_CHARACTERS,[]),chats=loadJSON(STORAGE_CHATS,{}),apiKey=localStorage.getItem(STORAGE_KEY)||"",currentCharacterId=null,currentCategory="Todos",selectedPhoto="",busy=false;
+function loadJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
+function saveAll(){try{localStorage.setItem(STORAGE_CHARACTERS,JSON.stringify(characters));localStorage.setItem(STORAGE_CHATS,JSON.stringify(chats))}catch(e){alert("No se pudieron guardar los datos. Prueba con una foto más pequeña.")}}
+function makeId(){return "c_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function showScreen(id){document.querySelectorAll(".screen").forEach(el=>el.classList.remove("active"));document.getElementById("chat").classList.remove("active");document.getElementById(id).classList.add("active");document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.screen===id));document.getElementById("bottom-nav").classList.remove("hidden");if(id==="explore")renderCharacters();if(id==="chats")renderChats();if(id==="profile"||id==="settings")updateCounts()}
+function setCategory(category,button){currentCategory=category;document.querySelectorAll("#categories .pill").forEach(p=>p.classList.remove("active"));button.classList.add("active");renderCharacters()}
+function renderCharacters(){
+ const grid=document.getElementById("character-grid"),query=document.getElementById("search").value.trim().toLowerCase();grid.replaceChildren();
+ const filtered=characters.filter(c=>(c.name||"").toLowerCase().includes(query)&&(currentCategory==="Todos"||(c.category||"Otros")===currentCategory));
+ if(!filtered.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=characters.length?"No encontramos personajes con esa búsqueda.":"Todavía no hay personajes. ¡Crea el primero!";grid.appendChild(empty);return}
+ filtered.forEach(c=>{const card=document.createElement("article");card.className="card";const open=document.createElement("button");open.className="card-main";open.type="button";
+ if(c.photo){const img=document.createElement("img");img.className="avatar-cover";img.src=c.photo;img.alt="";open.appendChild(img)}else{const ph=document.createElement("div");ph.className="avatar-placeholder";ph.textContent="✦";open.appendChild(ph)}
+ open.addEventListener("click",()=>openChat(c.id));const info=document.createElement("div");info.className="card-info";const name=document.createElement("div");name.className="card-title";name.textContent=c.name;const desc=document.createElement("div");desc.className="card-desc";desc.textContent=c.description||"Un personaje listo para conversar.";const bottom=document.createElement("div");bottom.className="card-bottom";const tag=document.createElement("span");tag.className="tag";tag.textContent=c.category||"OC";const del=document.createElement("button");del.className="small-btn";del.type="button";del.textContent="⋯";del.addEventListener("click",()=>characterOptions(c.id));bottom.append(tag,del);info.append(name,desc,bottom);card.append(open,info);grid.appendChild(card)})
+}
+function renderChats(){const list=document.getElementById("chat-list");list.replaceChildren();const ids=Object.keys(chats).filter(id=>(chats[id]?.messages||[]).length&&characters.some(c=>c.id===id));ids.sort((a,b)=>(chats[b].updatedAt||0)-(chats[a].updatedAt||0));if(!ids.length){const e=document.createElement("div");e.className="empty";e.textContent="Todavía no tienes conversaciones. Entra a un personaje para comenzar.";list.appendChild(e);return}
+ ids.forEach(id=>{const c=characters.find(x=>x.id===id),history=chats[id].messages,last=history[history.length-1],row=document.createElement("button");row.className="chat-row";row.type="button";if(c.photo){const img=document.createElement("img");img.src=c.photo;img.alt="";row.appendChild(img)}else{const ph=document.createElement("div");ph.className="mini-placeholder";ph.textContent="✦";row.appendChild(ph)}const info=document.createElement("div");info.className="chat-row-info";const name=document.createElement("div");name.className="chat-row-name";name.textContent=c.name;const preview=document.createElement("div");preview.className="chat-row-last";preview.textContent=last?((last.role==="user"?"Tú: ":"")+last.text):"Sin mensajes";info.append(name,preview);const count=document.createElement("span");count.className="chat-row-time";count.textContent=history.length+" msg.";row.append(info,count);row.addEventListener("click",()=>openChat(id));list.appendChild(row)})
+}
+function updateCounts(){const n=Object.keys(chats).filter(id=>(chats[id]?.messages||[]).length).length;["profile-count","settings-count"].forEach(id=>document.getElementById(id).textContent=characters.length);["profile-chats","settings-chat-count"].forEach(id=>document.getElementById(id).textContent=n)}
+document.getElementById("character-photo").addEventListener("change",e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){alert("Elige un archivo de imagen.");return}if(file.size>2.5*1024*1024){alert("La imagen es muy grande. Elige una de menos de 2.5 MB.");e.target.value="";return}const reader=new FileReader();reader.onload=()=>{selectedPhoto=String(reader.result||"");const wrap=document.getElementById("photo-preview-wrap");wrap.className="";wrap.replaceChildren();const img=document.createElement("img");img.className="photo-preview";img.src=selectedPhoto;img.alt="Vista previa";wrap.appendChild(img)};reader.readAsDataURL(file)});
+document.getElementById("create-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("character-name").value.trim(),
+        personality = document.getElementById("character-personality").value.trim();
+  if (!name || !personality) {
+    alert("Escribe el nombre y la personalidad.");
+    return;
+  }
+  characters.unshift({
+    id: makeId(),
+    name,
+    category: document.getElementById("character-category").value,
+    description: document.getElementById("character-description").value.trim(),
+    personality,
+    greeting: document.getElementById("character-greeting").value.trim(),
+    photo: selectedPhoto,
+    createdAt: Date.now()
+  });
+  saveAll();
+  e.target.reset();
+  selectedPhoto = "";
+  const wrap = document.getElementById("photo-preview-wrap");
+  wrap.className = "photo-preview empty-photo";
+  wrap.textContent = "✦";
+  alert("¡Personaje guardado!");
+  showScreen("explore");
+});
+
+function characterOptions(id) {
+  const c = characters.find(x => x.id === id);
+  if (!c) return;
+  if (confirm(`¿Quieres eliminar a "${c.name}" y su conversación?`)) {
+    characters = characters.filter(x => x.id !== id);
+    delete chats[id];
+    saveAll();
+    renderCharacters();
+  }
+}
+
+function openChat(id) {
+  const c = characters.find(x => x.id === id);
+  if (!c) return;
+  currentCharacterId = id;
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  document.getElementById("bottom-nav").classList.add("hidden");
+  document.getElementById("chat").classList.add("active");
+  document.getElementById("chat-name").textContent = c.name;
+
+  const av = document.getElementById("chat-avatar");
+  av.replaceChildren();
+  if (c.photo) {
+    const img = document.createElement("img");
+    img.src = c.photo;
+    av.appendChild(img);
+  } else {
+    const ph = document.createElement("div");
+    ph.className = "mini-placeholder";
+    ph.textContent = "✦";
+    av.appendChild(ph);
+  }
+
+  if (!chats[id]) {
+    chats[id] = { messages: [], updatedAt: Date.now() };
+    if (c.greeting) {
+      chats[id].messages.push({ role: "model", text: c.greeting });
+    }
+    saveAll();
+  }
+  renderMessages();
+}
+
+function closeChat() {
+  currentCharacterId = null;
+  showScreen("explore");
+}
+
+function showChatOptions() {
+  if (!currentCharacterId) return;
+  if (confirm("¿Reiniciar esta conversación desde cero?")) {
+    const c = characters.find(x => x.id === currentCharacterId);
+    chats[currentCharacterId] = { messages: [], updatedAt: Date.now() };
+    if (c && c.greeting) {
+      chats[currentCharacterId].messages.push({ role: "model", text: c.greeting });
+    }
+    saveAll();
+    renderMessages();
+  }
+}
+
+function renderMessages() {
+  const box = document.getElementById("messages");
+  box.replaceChildren();
+  const history = chats[currentCharacterId]?.messages || [];
+  history.forEach(m => {
+    const div = document.createElement("div");
+    div.className = "message " + (m.role === "user" ? "user" : "ai");
+    div.textContent = m.text;
+    box.appendChild(div);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function handleInputKey(e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+async function sendMessage() {
+  if (busy || !currentCharacterId) return;
+  const input = document.getElementById("message-input");
+  const text = input.value.trim();
+  if (!text) return;
+  if (!apiKey) {
+    alert("Primero configura tu API key de Gemini en Ajustes (⚙).");
+    return;
+  }
+
+  chats[currentCharacterId].messages.push({ role: "user", text });
+  chats[currentCharacterId].updatedAt = Date.now();
+  input.value = "";
+  saveAll();
+  renderMessages();
+  await fetchGeminiResponse(false);
+}
+
+async function continueConversation() {
+  if (busy || !currentCharacterId) return;
+  if (!apiKey) {
+    alert("Primero configura tu API key de Gemini en Ajustes (⚙).");
+    return;
+  }
+  await fetchGeminiResponse(true);
+}
+
+async function fetchGeminiResponse(isContinue) {
+  const c = characters.find(x => x.id === currentCharacterId);
+  if (!c) return;
+
+  busy = true;
+  document.getElementById("send-btn").disabled = true;
+  document.getElementById("continue-btn").disabled = true;
+  document.getElementById("typing").classList.remove("hidden");
+
+  const history = chats[currentCharacterId].messages;
+  const contents = history.map(m => ({
+    role: m.role === "user" ? "user" : "model",
+    parts: [{ text: m.text }]
+  }));
+
+  if (isContinue || contents.length === 0) {
+    contents.push({
+      role: "user",
+      parts: [{ text: "(Continúa la conversación, toma la iniciativa y describe lo que haces o dices a continuación)" }]
+    });
+  }
+
+  try {
+    const response = await fetch(`https://googleapis.com{encodeURIComponent(apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: `Actúa siempre en personaje como ${c.name}. Personalidad e instrucciones: ${c.personality}. Mantén el rol, sé expresivo y nunca menciones que eres una inteligencia artificial.` }]
+        },
+        contents
+      })
+    });
+
+    const data = await response.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "...";
+    chats[currentCharacterId].messages.push({ role: "model", text: reply.trim() });
+    chats[currentCharacterId].updatedAt = Date.now();
+    saveAll();
+    renderMessages();
+  } catch (err) {
+    alert("Error al conectar con Gemini: " + err.message);
+  } finally {
+    busy = false;
+    document.getElementById("send-btn").disabled = false;
+    document.getElementById("continue-btn").disabled = false;
+    document.getElementById("typing").classList.add("hidden");
+  }
+}
+
+function saveApiKey() {
+  const val = document.getElementById("api-key").value.trim();
+  apiKey = val;
+  localStorage.setItem(STORAGE_KEY, val);
+  alert("Clave API guardada correctamente.");
+}
+
+function exportData() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ characters, chats }));
+  const a = document.createElement("a");
+  a.href = dataStr;
+  a.download = "mi_chat_ia_respaldo.json";
+  a.click();
+}
+
+function clearAllData() {
+  if (confirm("¿Seguro que quieres borrar todos tus personajes y conversaciones?")) {
+    characters = [];
+    chats = {};
+    saveAll();
+    updateCounts();
+    renderCharacters();
+    alert("Todos los datos fueron borrados.");
+  }
+}
+
+document.getElementById("api-key").value = apiKey;
+renderCharacters();
+</script>
+</body>
+</html>
